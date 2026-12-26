@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kārya Executive — Task Agent &amp; Focus Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='2' y='2' width='20' height='20' rx='6' fill='%234F46E5'/%3E%3Cpath d='M7.5 12.5L10.5 15.5L16.5 9' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css?v=exec3" />
+</head>
+<body>
+  <div class="shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+            <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="2"/>
+            <path d="M8 12.5L11 15.5L16.5 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Kārya</div>
+          <div class="brand-sub">Executive OS</div>
+        </div>
+      </div>
+
+      <button type="button" class="search-trigger" id="openCmdBtn">
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Search</span>
+        <kbd>⌘K</kbd>
+      </button>
+
+      <nav class="nav-list" aria-label="Workspace navigation">
+        <button type="button" class="nav-item active" data-view="dispatch">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none"><path d="M3 10L17 3L12 17L9.5 10.5L3 10Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span>Dispatch</span>
+        </button>
+        <button type="button" class="nav-item" data-view="tasks">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none"><rect x="3" y="4" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M7 9H13M7 12.5H10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Tasks</span>
+          <span class="nav-count" id="navOpenCount">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="artifacts">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none"><path d="M5 3H12L15 6V17H5V3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 10H12M8 13H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Artifacts</span>
+          <span class="nav-count" id="navArtCount">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="planner">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none"><rect x="3" y="4" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 8H17M7 2.5V5M13 2.5V5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Day Planner</span>
+        </button>
+        <button type="button" class="nav-item" data-view="focus">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none"><circle cx="10" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M10 7V10.5L12.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Focus Timer</span>
+        </button>
+        <button type="button" class="nav-item" data-view="analytics">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none"><path d="M4 16V11M10 16V5M16 16V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Analytics</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="goal-box">
+          <div class="goal-row">
+            <span>Daily Focus</span>
+            <strong id="sideFocusVal">0 / 120m</strong>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="sideFocusBar"></div></div>
+        </div>
+
+        <div class="side-meta-row">
+          <div class="status-indicator" id="healthPill">
+            <span class="dot" id="healthDot"></span>
+            <span id="healthText">Checking…</span>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="icon-btn" id="openTutorialBtn" title="Interactive Tutorial & Guide" aria-label="Open Tutorial">?</button>
+            <button type="button" class="icon-btn" id="themeToggleBtn" title="Toggle light / dark theme" aria-label="Toggle theme">☾</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Stage -->
+    <main class="main">
+      <!-- ── View 1: Dispatch (Agent Console) ── -->
+      <section class="view active" id="view-dispatch">
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">Dispatch</h1>
+            <p class="page-sub">Describe an outcome. Kārya triages priority with Sarvam Prism and produces a ready-to-use deliverable.</p>
+          </div>
+          <div class="head-stats">
+            <div class="stat-pill"><span class="stat-num" id="kpiDoNow">0</span><span class="stat-lbl">Do Now</span></div>
+            <div class="stat-pill"><span class="stat-num" id="kpiStreak">0d</span><span class="stat-lbl">Streak</span></div>
+          </div>
+        </header>
+
+        <div class="card composer">
+          <form id="dispatchForm">
+            <textarea id="goalInput" rows="3" placeholder="e.g., Draft a concise follow-up email to the client confirming Friday's demo agenda and attach the pricing checklist…" required></textarea>
+            <div class="composer-bar">
+              <div class="composer-left">
+                <select id="toolSelect" class="select">
+                  <option value="auto">Auto-select tool</option>
+                  <option value="draft_email">Draft Email</option>
+                  <option value="create_checklist">Execution Checklist</option>
+                  <option value="build_schedule">Time-Blocked Schedule</option>
+                  <option value="meeting_brief">Meeting Brief</option>
+                  <option value="action_plan">Action Plan</option>
+                </select>
+                <button type="button" class="btn btn-secondary" id="dictateBtn">
+                  <svg viewBox="0 0 20 20" width="14" height="14" fill="none"><rect x="7" y="2.5" width="6" height="9.5" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 9.5C4.5 12.5 7 14.5 10 14.5C13 14.5 15.5 12.5 15.5 9.5M10 14.5V17.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                  <span id="dictateLabel">Dictate</span>
+                </button>
+                <select id="dictateLangSelect" class="select" title="Dictation language (Dictate v1 / Saaras v4)">
+                  <option value="auto">Auto Lang</option>
+                  <option value="en-IN">English (IN)</option>
+                  <option value="hi-IN">Hindi</option>
+                  <option value="ta-IN">Tamil</option>
+                  <option value="te-IN">Telugu</option>
+                  <option value="bn-IN">Bengali</option>
+                  <option value="mr-IN">Marathi</option>
+                  <option value="kn-IN">Kannada</option>
+                </select>
+                <label class="check-inline"><input type="checkbox" id="saveTaskCheck" checked /> Add to tasks</label>
+              </div>
+              <button type="submit" class="btn btn-primary" id="runAgentBtn">
+                <span class="btn-label">Run Agent</span>
+                <span class="spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+          </form>
+          <div class="template-row">
+            <button type="button" class="chip" data-tpl="Draft a crisp status update email highlighting completed milestones and next week's blockers.">Status Email</button>
+            <button type="button" class="chip" data-tpl="Build a pre-launch engineering checklist for deploying our FastAPI service to production.">Launch Checklist</button>
+            <button type="button" class="chip" data-tpl="Create a 1-page executive brief for a 30-minute Q1 roadmap alignment meeting.">Meeting Brief</button>
+            <button type="button" class="chip" data-tpl="Break down filing annual tax proofs into low-friction steps I can finish this weekend.">Tax Plan</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Execution Trace</h2>
+              <span class="mono muted" id="traceMeta">Ready</span>
+            </div>
+            <div class="trace-list" id="traceList">
+              <div class="empty-inline">Submit a goal above to inspect step-by-step Prism triage, decomposition, and tool execution.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 id="artifactTitle">Deliverable Preview</h2>
+              <div class="btn-group">
+                <select id="translateLangSelect" class="select select-sm" title="Translate deliverable with Sarvam Mayura">
+                  <option value="">Translate…</option>
+                  <option value="hi-IN">Hindi</option>
+                  <option value="ta-IN">Tamil</option>
+                  <option value="te-IN">Telugu</option>
+                  <option value="bn-IN">Bengali</option>
+                  <option value="mr-IN">Marathi</option>
+                  <option value="kn-IN">Kannada</option>
+                  <option value="gu-IN">Gujarati</option>
+                  <option value="ml-IN">Malayalam</option>
+                  <option value="pa-IN">Punjabi</option>
+                  <option value="en-IN">English</option>
+                </select>
+                <button type="button" class="btn btn-ghost btn-sm" id="speakArtifactBtn" title="Listen with Bulbul v4-flash">Speak</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="copyArtifactBtn">Copy</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="downloadArtifactBtn">Download</button>
+              </div>
+            </div>
+            <audio id="deliverableAudio" class="hidden" controls style="width:100%;padding:8px 14px 0;"></audio>
+            <pre class="artifact-view" id="artifactBody">Generated emails, checklists, schedules, and briefs appear here ready to copy or share.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── View 2: Tasks & Matrix ── -->
+      <section class="view" id="view-tasks">
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">Tasks</h1>
+            <p class="page-sub">Prioritize work across list and Eisenhower matrix views with calibrated Prism triage.</p>
+          </div>
+          <div class="head-actions">
+            <div class="segmented">
+              <button type="button" class="seg active" data-tmode="list">List</button>
+              <button type="button" class="seg" data-tmode="matrix">Matrix</button>
+            </div>
+            <button type="button" class="btn btn-primary" id="openTaskModalBtn">+ New Task</button>
+          </div>
+        </header>
+
+        <div class="filter-bar">
+          <div class="segmented">
+            <button type="button" class="seg active" data-tstatus="open">Open</button>
+            <button type="button" class="seg" data-tstatus="done">Completed</button>
+            <button type="button" class="seg" data-tstatus="all">All</button>
+          </div>
+          <span class="muted small" id="taskSummaryText">0 tasks</span>
+        </div>
+
+        <div id="tasksListView" class="tasks-list"></div>
+        <div id="tasksMatrixView" class="matrix-grid hidden"></div>
+      </section>
+
+      <!-- ── View 3: Artifacts ── -->
+      <section class="view" id="view-artifacts">
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">Artifact Library</h1>
+            <p class="page-sub">Every deliverable generated by Kārya, indexed in SQLite FTS5 for instant search.</p>
+          </div>
+          <div class="head-actions">
+            <a class="btn btn-secondary btn-sm" href="/api/export/markdown" download="karya-executive-export.md">Export .md</a>
+            <a class="btn btn-secondary btn-sm" href="/api/export/json" download="karya-executive-export.json">Export .json</a>
+          </div>
+        </header>
+        <div id="artifactsGrid" class="artifacts-grid"></div>
+      </section>
+
+      <!-- ── View 4: Day Planner ── -->
+      <section class="view" id="view-planner">
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">Day Planner</h1>
+            <p class="page-sub">Generate an energy-aware chronological schedule from your open SQLite tasks.</p>
+          </div>
+          <div class="head-actions">
+            <input type="text" id="planStartInput" class="input-sm" value="09:00" aria-label="Start hour" />
+            <span class="muted">to</span>
+            <input type="text" id="planEndInput" class="input-sm" value="18:00" aria-label="End hour" />
+            <select id="planEnergySelect" class="select">
+              <option value="morning_peak">Morning Peak</option>
+              <option value="afternoon_peak">Afternoon Peak</option>
+              <option value="steady">Steady Pace</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="buildPlanBtn">
+              <span class="btn-label">Build Plan</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+        </header>
+        <div class="card">
+          <div class="card-head">
+            <h2>Today's Schedule</h2>
+            <span class="muted small" id="planSummaryText">Click Build Plan to organize open tasks.</span>
+          </div>
+          <div id="planTimeline" class="timeline"></div>
+        </div>
+      </section>
+
+      <!-- ── View 5: Focus Timer ── -->
+      <section class="view" id="view-focus">
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">Focus Timer</h1>
+            <p class="page-sub">Distraction-free deep-work sprints with spoken Bulbul briefing cues and session logging.</p>
+          </div>
+        </header>
+
+        <div class="two-col focus-grid">
+          <div class="card timer-card">
+            <div class="segmented" id="timerPresets">
+              <button type="button" class="seg" data-sec="90">90s Start</button>
+              <button type="button" class="seg active" data-sec="1500">25 min</button>
+              <button type="button" class="seg" data-sec="3000">50 min</button>
+            </div>
+            <div class="timer-display" id="timerDisplay">25:00</div>
+            <select id="focusTaskSelect" class="select full-w">
+              <option value="">General Deep Work</option>
+            </select>
+            <div class="btn-group center">
+              <button type="button" class="btn btn-primary" id="timerToggleBtn">Start Focus</button>
+              <button type="button" class="btn btn-secondary" id="timerResetBtn">Reset</button>
+              <button type="button" class="btn btn-ghost" id="timerLogBtn">Log Session</button>
+            </div>
+            <div class="audio-cue-row">
+              <div class="btn-group center">
+                <select id="briefingSpeakerSelect" class="select select-sm" title="Bulbul v4-flash persona voice">
+                  <option value="shubh_en_narration">Shubh · Narration</option>
+                  <option value="ishita_en_customer">Ishita · Clear</option>
+                  <option value="simran_en_conversation">Simran · Warm</option>
+                  <option value="shubh_enhi_ads">Shubh · Hinglish</option>
+                </select>
+                <button type="button" class="btn btn-ghost btn-sm" id="playBriefingBtn">Play Spoken Briefing (Bulbul v4)</button>
+              </div>
+              <audio id="briefingAudio" class="hidden" controls></audio>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Overcome Inertia (90s Unblocker)</h2>
+            </div>
+            <div class="unstick-box">
+              <input type="text" id="unstickInput" placeholder="Which task feels heavy or ambiguous?" />
+              <button type="button" class="btn btn-primary" id="unstickBtn">
+                <span class="btn-label">Get First Step</span>
+                <span class="spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div id="unstickResult" class="unstick-result"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── View 6: Analytics ── -->
+      <section class="view" id="view-analytics">
+        <header class="page-head">
+          <div>
+            <h1 class="page-title">Analytics</h1>
+            <p class="page-sub">Focus consistency, priority balance, and execution velocity persisted in SQLite.</p>
+          </div>
+          <div class="head-actions">
+            <a class="btn btn-secondary btn-sm" href="/api/export/markdown" download="karya-executive-export.md">Export .md</a>
+            <a class="btn btn-secondary btn-sm" href="/api/export/json" download="karya-executive-export.json">Export .json</a>
+          </div>
+        </header>
+
+        <div id="analyticsKpis" class="kpi-grid"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>12-Week Focus Heatmap</h2>
+            <span class="muted small">Daily deep-work minutes</span>
+          </div>
+          <div id="heatmapGrid" class="heatmap-grid"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head"><h2>14-Day Focus Minutes</h2></div>
+            <svg id="velocitySvg" viewBox="0 0 460 180" class="chart-svg"></svg>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Priority Distribution</h2></div>
+            <div id="quadrantBars" class="quad-bars"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add Task Modal -->
+  <div class="modal-backdrop hidden" id="taskModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>New Task</h3>
+        <button type="button" class="icon-btn" data-close="taskModal">×</button>
+      </div>
+      <form id="taskForm" class="modal-form">
+        <label><span>Title</span><input type="text" id="tfTitle" required placeholder="e.g., Review Q4 vendor contract" /></label>
+        <label><span>Notes</span><textarea id="tfNotes" rows="2" placeholder="Optional context or links…"></textarea></label>
+        <div class="form-row">
+          <label><span>Quadrant</span>
+            <select id="tfQuad" class="select full-w">
+              <option value="do_now">Do Now (Urgent · High Impact)</option>
+              <option value="schedule">Schedule (High Impact)</option>
+              <option value="delegate">Delegate (Urgent · Low Leverage)</option>
+              <option value="drop">Defer / Drop</option>
+            </select>
+          </label>
+          <label><span>Estimate (min)</span><input type="number" id="tfEst" min="5" max="240" value="30" /></label>
+        </div>
+        <div class="form-row">
+          <label><span>Energy</span>
+            <select id="tfEnergy" class="select full-w">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+          <label><span>Due Date</span><input type="date" id="tfDue" /></label>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" data-close="taskModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Command Palette (Ctrl/Cmd+K) -->
+  <div class="modal-backdrop hidden" id="cmdModal" role="dialog" aria-modal="true">
+    <div class="modal cmd-modal">
+      <div class="cmd-input-row">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/><path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input type="text" id="cmdInput" placeholder="Search tasks and artifacts (SQLite FTS5)…" autocomplete="off" />
+        <kbd>ESC</kbd>
+      </div>
+      <div id="cmdResults" class="cmd-results"></div>
+    </div>
+  </div>
+
+  <!-- Interactive Tutorial & Guide Modal -->
+  <div class="modal-backdrop hidden" id="tutorialModal" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+    <div class="modal tut-modal">
+      <div class="modal-head">
+        <div>
+          <span class="tut-kicker" id="tutStepLabel">Step 1 of 5</span>
+          <h3 id="tutTitle">Welcome to Kārya Executive</h3>
+        </div>
+        <button type="button" class="icon-btn" data-close="tutorialModal" aria-label="Close tutorial">×</button>
+      </div>
+      <div class="tut-body" id="tutBody"></div>
+      <div class="tut-dots" id="tutDots"></div>
+      <div class="tut-foot">
+        <button type="button" class="btn btn-ghost btn-sm" id="tutTryBtn">Try Sample Goal</button>
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary btn-sm" id="tutPrevBtn">Back</button>
+          <button type="button" class="btn btn-primary btn-sm" id="tutNextBtn">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <script src="/app.js?v=exec3"></script>
+</body>
+</html>

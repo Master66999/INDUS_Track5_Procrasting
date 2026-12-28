@@ -823,6 +823,9 @@ async def no_stale_html_cache(request, call_next):
     return response
 
 
+from invention import router as invention_router
+app.include_router(invention_router)
+
 if STATIC_DIR.is_dir():
     app.mount("/", StaticFiles(directory=str(STATIC_DIR), html=True), name="static")
 
